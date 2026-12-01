@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Playwright reports and results
+playwright-report/
+test-results/
+playwright/.cache/
+
+# Newman reports
+reports/*.xml
+
+# Temporary files
+*.log
