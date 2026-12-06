@@ -12,7 +12,7 @@ test-results/
 playwright/.cache/
 
 # Newman reports
-reports/*.xml
+reports/
 
 # Temporary files
 *.log

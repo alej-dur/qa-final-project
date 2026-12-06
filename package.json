@@ -4,7 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test:postman:testyard": "newman run \"postman/collections/QA Automation API Tests.postman_collection.json\" -e \"postman/environments/TestYard Environment.postman_environment.json\" --folder \"TestYard API\" -r \"cli,junit,htmlextra\" --reporter-junit-export \"reports/testyard-results.xml\" --reporter-htmlextra-export \"reports/testyard-report.html\"",
+    "test:postman:toolshop": "newman run \"postman/collections/QA Automation API Tests.postman_collection.json\" -e \"postman/environments/Toolshop Environment.postman_environment.json\" --folder \"Toolshop API\" -r \"cli,junit,htmlextra\" --reporter-junit-export \"reports/toolshop-results.xml\" --reporter-htmlextra-export \"reports/toolshop-report.html\" --reporter-htmlextra-skipSensitiveData",
+    "test:postman": "npm run test:postman:testyard && npm run test:postman:toolshop"
   },
   "keywords": [],
   "author": "",
@@ -12,6 +14,7 @@
   "type": "commonjs",
   "devDependencies": {
     "@playwright/test": "^1.65.1",
-    "newman": "^6.2.3"
+    "newman": "^6.2.3",
+    "newman-reporter-htmlextra": "^1.23.1"
   }
 }

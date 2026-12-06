@@ -1,0 +1,919 @@
+{
+  "info": {
+    "_postman_id": "c4c9ed72-8a2c-4ef8-973c-6267f17eb059",
+    "name": "QA Automation API Tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "57139574",
+    "_collection_link": "https://go.postman.co/collection/57139574-c4c9ed72-8a2c-4ef8-973c-6267f17eb059?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "TestYard API",
+      "item": [
+        {
+          "name": "TY-01 Consultar usuarios",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "",
+                  "// Status code",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// Response format",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "// Successful response",
+                  "pm.test(\"Success is true\", function () {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "",
+                  "// Users list",
+                  "pm.test(\"Response contains at least one user\", function () {",
+                  "    pm.expect(json.data).to.be.an(\"array\");",
+                  "    pm.expect(json.data.length).to.be.at.least(1);",
+                  "});",
+                  "",
+                  "// User information",
+                  "pm.test(\"User contains required information\", function () {",
+                  "    pm.expect(json.data[0]).to.have.property(\"id\");",
+                  "    pm.expect(json.data[0]).to.have.property(\"name\");",
+                  "    pm.expect(json.data[0]).to.have.property(\"job\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/users",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TY-02 Crear usuario válido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "const requestBody = JSON.parse(pm.request.body.raw);",
+                  "",
+                  "// Status code",
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "// Format",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "// Successful",
+                  "pm.test(\"Success is true\", function () {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "",
+                  "// User ID",
+                  "pm.test(\"User ID is generated\", function () {",
+                  "    pm.expect(json.data).to.have.property(\"id\");",
+                  "    pm.expect(json.data.id).to.be.a(\"number\");",
+                  "});",
+                  "",
+                  "// Name",
+                  "pm.test(\"Name matches request\", function () {",
+                  "    pm.expect(json.data.name).to.eql(requestBody.name);",
+                  "});",
+                  "",
+                  "// Job",
+                  "pm.test(\"Job matches request\", function () {",
+                  "    pm.expect(json.data.job).to.eql(requestBody.job);",
+                  "});",
+                  "",
+                  "// Save generated ID",
+                  "if (pm.response.code === 201 && typeof json.data?.id === \"number\") {",
+                  "    pm.environment.set(\"generated_id\", json.data.id);",
+                  "    console.log(\"Generated ID:\", json.data.id);",
+                  "}",
+                  "",
+                  "// Save user information",
+                  "if (pm.response.code === 201 && typeof json.data?.id === \"number\") {",
+                  "    pm.environment.set(\"generated_id\", json.data.id);",
+                  "    pm.environment.set(\"generated_name\", requestBody.name);",
+                  "    pm.environment.set(\"generated_job\", requestBody.job);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"Alejandra QA\",\r\n    \"job\": \"QA Automation Engineer\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/users",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TY-03 Consultar usuario creado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "",
+                  "// Status code",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// Format",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "// Successful",
+                  "pm.test(\"Success is true\", function () {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "",
+                  "// User object",
+                  "pm.test(\"Response contains a user object\", function () {",
+                  "    pm.expect(json.data).to.be.an(\"object\");",
+                  "});",
+                  "",
+                  "// User ID",
+                  "pm.test(\"User ID matches generated ID\", function () {",
+                  "    pm.expect(json.data.id).to.eql(",
+                  "        Number(pm.environment.get(\"generated_id\"))",
+                  "    );",
+                  "});",
+                  "",
+                  "// User name",
+                  "pm.test(\"Name matches created user\", function () {",
+                  "    pm.expect(json.data.name).to.eql(",
+                  "        pm.environment.get(\"generated_name\")",
+                  "    );",
+                  "});",
+                  "",
+                  "// User job",
+                  "pm.test(\"Job matches created user\", function () {",
+                  "    pm.expect(json.data.job).to.eql(",
+                  "        pm.environment.get(\"generated_job\")",
+                  "    );",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/users/{{generated_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{generated_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TY-04 Actualizar usuario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "const requestBody = JSON.parse(pm.request.body.raw);",
+                  "",
+                  "// Status code",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// Format",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "// Successful",
+                  "pm.test(\"Success is true\", function () {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "",
+                  "// User object",
+                  "pm.test(\"Response contains a user object\", function () {",
+                  "    pm.expect(json.data).to.be.an(\"object\");",
+                  "});",
+                  "",
+                  "// User ID",
+                  "pm.test(\"User ID matches generated ID\", function () {",
+                  "    pm.expect(json.data.id).to.eql(Number(pm.environment.get(\"generated_id\")));",
+                  "});",
+                  "",
+                  "// Name",
+                  "pm.test(\"Name matches request\", function () {",
+                  "    pm.expect(json.data.name).to.eql(requestBody.name);",
+                  "});",
+                  "",
+                  "// Job",
+                  "pm.test(\"Job matches request\", function () {",
+                  "    pm.expect(json.data.job).to.eql(requestBody.job);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disabledSystemHeaders": {}
+          },
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Sandbox",
+                "value": "{{sandbox_id}}",
+                "disabled": true
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "disabled": true
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"Alejandra QA\",\r\n    \"job\": \"Senior QA Automation Engineer\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/users/{{generated_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{generated_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TY-05 Eliminar usuario de prueba",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Status code",
+                  "pm.test(\"Status code is 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});",
+                  "",
+                  "// Empty response",
+                  "pm.test(\"Response body is empty\", function () {",
+                  "    pm.expect(pm.response.text()).to.eql(\"\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/users/{{generated_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{generated_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TY-06 Consultar usuario inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "",
+                  "// Status code",
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "// Format",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "// Unsuccessful",
+                  "pm.test(\"Success is false\", function () {",
+                  "    pm.expect(json.success).to.eql(false);",
+                  "});",
+                  "",
+                  "// Error message",
+                  "pm.test(\"User not found message\", function () {",
+                  "    pm.expect(json.message).to.eql(\"User not found\");",
+                  "});",
+                  "",
+                  "// User information",
+                  "pm.test(\"Response does not contain user data\", function () {",
+                  "    pm.expect(json).to.not.have.property(\"data\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/users/{{generated_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{generated_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TY-07 Enviar información incompleta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "",
+                  "// Status code",
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "// Format",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "// Unsuccessful",
+                  "pm.test(\"Success is false\", function () {",
+                  "    pm.expect(json.success).to.eql(false);",
+                  "});",
+                  "",
+                  "// General error message",
+                  "pm.test(\"Validation failed message\", function () {",
+                  "    pm.expect(json.message).to.eql(\"Validation failed\");",
+                  "});",
+                  "",
+                  "// Required field",
+                  "pm.test(\"Job field is required\", function () {",
+                  "    pm.expect(json.errors[0].field).to.eql(\"job\");",
+                  "    pm.expect(json.errors[0].message).to.include(\"job is required\");",
+                  "});",
+                  "",
+                  "// User information",
+                  "pm.test(\"Response does not contain user data\", function () {",
+                  "    pm.expect(json).to.not.have.property(\"data\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"Alejandra QA\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/users",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TY-08 Consultar perfil sin autenticación",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "",
+                  "// Status code",
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "// Format",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "// Unsuccessful",
+                  "pm.test(\"Success is false\", function () {",
+                  "    pm.expect(json.success).to.eql(false);",
+                  "});",
+                  "",
+                  "// Error message",
+                  "pm.test(\"Authentication is required\", function () {",
+                  "    pm.expect(json.message).to.include(\"Authentication required\");",
+                  "});",
+                  "",
+                  "// Profile information",
+                  "pm.test(\"Response does not contain profile data\", function () {",
+                  "    pm.expect(json).to.not.have.property(\"data\");",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/auth/profile",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "profile"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Toolshop API",
+      "item": [
+        {
+          "name": "TS-01 Consultar productos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "",
+                  "// Status code",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// Format",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "// Product properties",
+                  "pm.test(\"Product contains required properties\", function () {",
+                  "    pm.expect(json.data[0]).to.have.property(\"id\");",
+                  "    pm.expect(json.data[0]).to.have.property(\"name\");",
+                  "    pm.expect(json.data[0]).to.have.property(\"price\");",
+                  "});",
+                  "",
+                  "// Save product information",
+                  "if (pm.response.code === 200 && json.data?.length > 0) {",
+                  "    pm.environment.set(\"product_id\", json.data[0].id);",
+                  "    pm.environment.set(\"product_name\", json.data[0].name);",
+                  "    pm.environment.set(\"product_price\", json.data[0].price);",
+                  "}",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/products",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "products"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TS-02 Consultar detalle de producto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "",
+                  "// Status code",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// Format",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "// Product ID",
+                  "pm.test(\"Product ID matches\", function () {",
+                  "    pm.expect(json.id).to.eql(pm.environment.get(\"product_id\"));",
+                  "});",
+                  "",
+                  "// Product name",
+                  "pm.test(\"Product name matches\", function () {",
+                  "    pm.expect(json.name).to.eql(pm.environment.get(\"product_name\"));",
+                  "});",
+                  "",
+                  "// Product price",
+                  "pm.test(\"Product price matches\", function () {",
+                  "    pm.expect(json.price).to.eql(Number(pm.environment.get(\"product_price\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/products/{{product_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "products",
+                "{{product_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TS-03 Consultar categorías",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "",
+                  "// Status code",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// Format",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "// Category properties",
+                  "pm.test(\"Category contains required properties\", function () {",
+                  "    pm.expect(json).to.be.an(\"array\");",
+                  "    pm.expect(json.length).to.be.at.least(1);",
+                  "    pm.expect(json[0]).to.have.property(\"id\");",
+                  "    pm.expect(json[0]).to.have.property(\"name\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/categories",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TS-04 Consultar marcas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "",
+                  "// Status code",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// Format",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "// Brand properties",
+                  "pm.test(\"Brand contains required properties\", function () {",
+                  "    pm.expect(json).to.be.an(\"array\");",
+                  "    pm.expect(json.length).to.be.at.least(1);",
+                  "    pm.expect(json[0]).to.have.property(\"id\");",
+                  "    pm.expect(json[0]).to.have.property(\"name\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/brands",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "brands"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TS-05 Buscar producto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "const search = pm.request.url.query.get(\"q\");",
+                  "",
+                  "// Status code",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// Format",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "// Product properties",
+                  "pm.test(\"Product contains required properties\", function () {",
+                  "    pm.expect(json.data).to.be.an(\"array\");",
+                  "    pm.expect(json.data.length).to.be.at.least(1);",
+                  "    pm.expect(json.data[0]).to.have.property(\"id\");",
+                  "    pm.expect(json.data[0]).to.have.property(\"name\");",
+                  "    pm.expect(json.data[0]).to.have.property(\"price\");",
+                  "});",
+                  "",
+                  "// Search results",
+                  "pm.test(\"Products match search term\", function () {",
+                  "    json.data.forEach(function (product) {",
+                  "        pm.expect(product.name.toLowerCase()).to.include(search.toLowerCase());",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/products/search?q=hammer",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "products",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "hammer"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TS-06 Login con credenciales válidas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "",
+                  "// Status code",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// Format",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "// Access token",
+                  "pm.test(\"Response contains a valid access token\", function () {",
+                  "    pm.expect(json).to.have.property(\"access_token\");",
+                  "    pm.expect(json.access_token).to.be.a(\"string\");",
+                  "    pm.expect(json.access_token).to.not.be.empty;",
+                  "});",
+                  "",
+                  "// Password security",
+                  "pm.test(\"Response does not contain password\", function () {",
+                  "    pm.expect(json).to.not.have.property(\"password\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"customer@practicesoftwaretesting.com\",\r\n  \"password\": \"welcome01\"\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/users/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TS-07 Login con credenciales incorrectas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "",
+                  "// Status code",
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "// Format",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "// Access token",
+                  "pm.test(\"Response does not contain access token\", function () {",
+                  "    pm.expect(json).to.not.have.property(\"access_token\");",
+                  "});",
+                  "",
+                  "// Password security",
+                  "pm.test(\"Response does not contain password\", function () {",
+                  "    pm.expect(json).to.not.have.property(\"password\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"customer@practicesoftwaretesting.com\",\r\n  \"password\": \"welcome013\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/users/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
