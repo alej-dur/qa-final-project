@@ -1,3 +1,5 @@
+import { expect } from '@playwright/test';
+
 export class ToolshopLoginPage {
 
     constructor(page) {
@@ -15,9 +17,19 @@ export class ToolshopLoginPage {
 
     // Abrir página de inicio de sesión
     async open() {
+
         await this.page.goto(
-            'https://practicesoftwaretesting.com/auth/login'
+            'https://practicesoftwaretesting.com/auth/login',
+            {
+                waitUntil: 'domcontentloaded'
+            }
         );
+
+        // Se valida que Cloudflare no esté bloqueando
+        // el acceso a la aplicación.
+
+        await expect(this.page)
+            .not.toHaveTitle(/Just a moment/i);
     }
 
     // Iniciar sesión

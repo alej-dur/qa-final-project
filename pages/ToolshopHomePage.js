@@ -1,3 +1,5 @@
+import { expect } from '@playwright/test';
+
 export class ToolshopHomePage {
 
     constructor(page) {
@@ -20,9 +22,19 @@ export class ToolshopHomePage {
 
     // Abrir página principal
     async open() {
+
         await this.page.goto(
-            'https://practicesoftwaretesting.com/'
+            'https://practicesoftwaretesting.com/',
+            {
+                waitUntil: 'domcontentloaded'
+            }
         );
+
+        // Se valida que Cloudflare no esté bloqueando
+        // el acceso a la aplicación.
+
+        await expect(this.page)
+            .not.toHaveTitle(/Just a moment/i);
     }
 
     // Buscar producto
