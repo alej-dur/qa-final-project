@@ -467,4 +467,14 @@
 
 
 
+## 7 Evidencia de ejecución
+
+Fecha: 9 de diciembre de 2026.
+
+Workflow: QA Automation CI.
+
+Resultado: Success.
+
+Ejecución:
+https://github.com/alej-dur/qa-final-project/actions/runs/48457248888
 

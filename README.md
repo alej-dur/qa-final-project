@@ -310,26 +310,85 @@ Los reportes locales no se suben directamente al repositorio, ya que se encuentr
 Para la integración continua se creó el archivo ci.yml,
 ubicado dentro de la carpeta .github/workflows.
 
-El pipeline se configuró para que se ejecute automáticamente cada vez que se realice un Push o Pull Request hacia la rama main.
+El pipeline se configuró para que se ejecute automáticamente
+al realizar un Push o Pull Request hacia la rama main.
 
-Dentro del pipeline se realizan las siguientes actividades:
+También se configuró la opción workflow_dispatch para poder
+ejecutar el pipeline manualmente desde GitHub Actions.
+
+### Configuración de los runners
+
+Durante las primeras ejecuciones del pipeline se presentó
+un problema con las pruebas UI de Toolshop, debido a que
+Cloudflare bloqueaba el acceso a la aplicación desde
+los servidores de GitHub.
+
+Las pruebas funcionaban correctamente de forma local,
+pero al ejecutarlas desde GitHub Actions se mostraba
+una página de verificación con el título Just a moment,
+lo que impedía acceder a los elementos de la aplicación.
+
+Para identificar este error se agregó una validación
+dentro de las clases ToolshopHomePage y ToolshopLoginPage.
+
+Posteriormente, se configuró un self-hosted runner en
+un ambiente Windows, con el fin de ejecutar las pruebas
+de interfaz gráfica de Toolshop desde un ambiente
+en el que las pruebas funcionaban correctamente.
+
+### Distribución de los jobs
+
+El pipeline se divide en dos jobs:
+
+#### automation-tests
+
+Se ejecuta utilizando un runner de GitHub con Ubuntu.
+
+Dentro de este job se realizan las siguientes actividades:
 
 1. Descargar el repositorio.
 2. Configurar Node.js.
-3. Instalar las dependencias del proyecto.
+3. Instalar las dependencias.
 4. Instalar Chromium.
 5. Crear la carpeta de reportes.
 6. Ejecutar las pruebas Newman de TestYard.
 7. Ejecutar las pruebas Newman de Toolshop.
 8. Ejecutar las pruebas API de Playwright.
-9. Ejecutar las pruebas UI de Playwright.
-10. Publicar los reportes y evidencias de las pruebas.
+9. Ejecutar las pruebas UI de TestYard.
+10. Publicar los reportes y evidencias.
 
-También se configuró el pipeline para que permita continuar
-con la ejecución de los demás grupos de pruebas, aunque
-alguno de estos presente errores.
+#### toolshop-ui-tests
 
-Esto permite obtener los resultados de las diferentes pruebas y facilitar la identificación de los errores.
+Se ejecuta utilizando un self-hosted runner con Windows.
+
+Dentro de este job se realizan las siguientes actividades:
+
+1. Descargar el repositorio.
+2. Configurar Node.js.
+3. Instalar las dependencias.
+4. Instalar Chromium.
+5. Crear la carpeta de reportes.
+6. Ejecutar las pruebas UI de Toolshop.
+7. Publicar los reportes y evidencias.
+
+Por motivos de seguridad, este job únicamente se ejecuta
+al realizar un Push hacia la rama main o una ejecución
+manual desde dicha rama.
+
+### Requisitos del self-hosted runner
+
+Para ejecutar las pruebas UI de Toolshop mediante
+GitHub Actions, el runner debe estar conectado y disponible.
+
+Para iniciar el runner desde PowerShell:
+
+```powershell
+cd C:\actions-runner
+.\run.cmd
+```
+
+El equipo debe permanecer encendido y conectado a Internet
+durante la ejecución.
 
 ### Enlace al pipeline
 
