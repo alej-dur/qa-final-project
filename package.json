@@ -4,11 +4,15 @@
   "type": "module",
   "description": "",
   "main": "index.js",
-  "scripts": {
+"scripts": {
     "test:postman:testyard": "newman run \"postman/collections/QA Automation API Tests.postman_collection.json\" -e \"postman/environments/TestYard Environment.postman_environment.json\" --folder \"TestYard API\" -r \"cli,junit,htmlextra\" --reporter-junit-export \"reports/testyard-results.xml\" --reporter-htmlextra-export \"reports/testyard-report.html\"",
     "test:postman:toolshop": "newman run \"postman/collections/QA Automation API Tests.postman_collection.json\" -e \"postman/environments/Toolshop Environment.postman_environment.json\" --folder \"Toolshop API\" -r \"cli,junit,htmlextra\" --reporter-junit-export \"reports/toolshop-results.xml\" --reporter-htmlextra-export \"reports/toolshop-report.html\" --reporter-htmlextra-skipSensitiveData",
-    "test:postman": "npm run test:postman:testyard && npm run test:postman:toolshop"
-  },
+    "test:postman": "npm run test:postman:testyard && npm run test:postman:toolshop",
+    "test:newman": "npm run test:postman",
+    "test:api": "playwright test tests/api",
+    "test:ui": "playwright test tests/ui",
+    "test": "playwright test"
+},
   "keywords": [],
   "author": "",
   "license": "ISC",

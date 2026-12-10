@@ -1,0 +1,68 @@
+name: QA Automation CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  automation-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Create reports folder
+        run: mkdir -p reports
+
+      - name: Run Newman TestYard
+        env:
+          TESTYARD_SANDBOX_ID: ${{ vars.TESTYARD_SANDBOX_ID }}
+        run: npm run test:postman:testyard -- --env-var "sandbox_id=$TESTYARD_SANDBOX_ID"
+
+      - name: Run Newman Toolshop
+        if: ${{ !cancelled() }}
+        env:
+          TOOLSHOP_EMAIL: ${{ secrets.TOOLSHOP_EMAIL }}
+          TOOLSHOP_PASSWORD: ${{ secrets.TOOLSHOP_PASSWORD }}
+        run: npm run test:postman:toolshop -- --env-var "email=$TOOLSHOP_EMAIL" --env-var "password=$TOOLSHOP_PASSWORD"
+
+      - name: Run Playwright API Tests
+        if: ${{ !cancelled() }}
+        env:
+          TESTYARD_SANDBOX_ID: ${{ vars.TESTYARD_SANDBOX_ID }}
+          PLAYWRIGHT_HTML_OUTPUT_DIR: reports/playwright-api
+        run: npm run test:api -- --output=test-results/api
+
+      - name: Run Playwright UI Tests
+        if: ${{ !cancelled() }}
+        env:
+          TOOLSHOP_EMAIL: ${{ secrets.TOOLSHOP_EMAIL }}
+          TOOLSHOP_PASSWORD: ${{ secrets.TOOLSHOP_PASSWORD }}
+          PLAYWRIGHT_HTML_OUTPUT_DIR: reports/playwright-ui
+        run: npm run test:ui -- --output=test-results/ui
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-test-reports
+          path: |
+            reports/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7
