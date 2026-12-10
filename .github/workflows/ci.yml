@@ -1,10 +1,16 @@
 name: QA Automation CI
 
+run-name: QA Automation - Test Execution
+
 on:
+  workflow_dispatch:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   automation-tests:
@@ -48,19 +54,59 @@ jobs:
           PLAYWRIGHT_HTML_OUTPUT_DIR: reports/playwright-api
         run: npm run test:api -- --output=test-results/api
 
-      - name: Run Playwright UI Tests
+      - name: Run Playwright UI TestYard
         if: ${{ !cancelled() }}
         env:
-          TOOLSHOP_EMAIL: ${{ secrets.TOOLSHOP_EMAIL }}
-          TOOLSHOP_PASSWORD: ${{ secrets.TOOLSHOP_PASSWORD }}
-          PLAYWRIGHT_HTML_OUTPUT_DIR: reports/playwright-ui
-        run: npm run test:ui -- --output=test-results/ui
+          PLAYWRIGHT_HTML_OUTPUT_DIR: reports/playwright-ui-testyard
+        run: npx playwright test tests/ui/testyard-ui.spec.js --output=test-results/ui-testyard
 
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v6
         with:
           name: qa-test-reports
+          path: |
+            reports/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  toolshop-ui-tests:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: [self-hosted, Windows, X64]
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install chromium
+
+      - name: Create reports folder
+        run: New-Item -ItemType Directory -Force -Path reports
+
+      - name: Run Playwright UI Toolshop
+        env:
+          TOOLSHOP_EMAIL: ${{ secrets.TOOLSHOP_EMAIL }}
+          TOOLSHOP_PASSWORD: ${{ secrets.TOOLSHOP_PASSWORD }}
+          PLAYWRIGHT_HTML_OUTPUT_DIR: reports/playwright-ui-toolshop
+        run: npx playwright test tests/ui/toolshop-ui.spec.js --output=test-results/ui-toolshop
+
+      - name: Upload Toolshop UI reports
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: toolshop-ui-reports
           path: |
             reports/
             test-results/
